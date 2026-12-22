@@ -22,11 +22,51 @@
             -webkit-user-select: text;
             cursor: text;
         }
-        body {
+        html, body {
             margin: 0;
-            background: #000000;
+            padding: 0;
+            background: transparent;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
+        }
+        /* Standalone direct-link background (hidden when embedded inside Carrd iframe) */
+        html:not(.in-iframe) body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient(circle at 50% 15%, #111c33 0%, #050811 70%, #020308 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+        html:not(.in-iframe) #consoleCabinet {
+            max-width: min(1200px, calc((100dvh - 16px) * 2.15));
+        }
+        /* Expand iframe height smoothly when a modal opens on short mobile viewports */
+        html.in-iframe.modal-open body {
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        /* iOS Safari standalone pseudo-fullscreen fallback */
+        html.pseudo-fs,
+        html.pseudo-fs body {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            background: #000 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            overflow: hidden;
+            z-index: 9999;
+        }
+        html.pseudo-fs #consoleCabinet {
+            max-width: min(100vw - 8px, calc((100dvh - 8px) * 2.15));
         }
         .pixel-font {
             font-family: 'Press Start 2P', monospace;
@@ -62,19 +102,18 @@
             filter: brightness(1.18);
         }
 
-        /* NINTENDO SWITCH-INSPIRED HANDHELD CONSOLE SHELL */
+        /* NINTENDO SWITCH-INSPIRED HANDHELD CONSOLE SHELL — ALWAYS SIDE-MOUNTED JOY-CONS */
         .switch-console {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-areas:
-                "screen screen"
-                "joyleft joyright";
+            grid-template-columns: clamp(70px, 17vw, 138px) minmax(0, 1fr) clamp(70px, 17vw, 138px);
+            grid-template-areas: "joyleft screen joyright";
             gap: 0;
+            align-items: stretch;
             background: #0b0f19;
-            border-radius: 28px;
-            padding: 6px;
+            border-radius: clamp(22px, 4vw, 46px);
+            padding: clamp(4px, 0.7vw, 7px);
             box-shadow:
-                0 22px 55px rgba(0, 0, 0, 0.82),
+                0 18px 45px rgba(0, 0, 0, 0.82),
                 inset 0 2px 1px rgba(255, 255, 255, 0.12),
                 0 0 0 2px #1e293b;
             touch-action: none;
@@ -82,7 +121,7 @@
         .joycon-left {
             grid-area: joyleft;
             background: linear-gradient(160deg, #dc2626 0%, #b91c1c 58%, #881337 100%);
-            border-radius: 18px 0 0 22px;
+            border-radius: clamp(18px, 3.6vw, 40px) 8px 8px clamp(18px, 3.6vw, 40px);
             box-shadow:
                 inset 2px 2px 4px rgba(255, 255, 255, 0.28),
                 inset -4px -5px 10px rgba(0, 0, 0, 0.45);
@@ -90,7 +129,7 @@
         .joycon-right {
             grid-area: joyright;
             background: linear-gradient(200deg, #10b981 0%, #059669 55%, #064e3b 100%);
-            border-radius: 0 18px 22px 0;
+            border-radius: 8px clamp(18px, 3.6vw, 40px) clamp(18px, 3.6vw, 40px) 8px;
             box-shadow:
                 inset -2px 2px 4px rgba(255, 255, 255, 0.28),
                 inset 4px -5px 10px rgba(0, 0, 0, 0.45);
@@ -98,37 +137,15 @@
         .switch-bezel {
             grid-area: screen;
             background: linear-gradient(180deg, #141b29 0%, #080c14 100%);
-            border-radius: 20px 20px 10px 10px;
+            border-radius: clamp(10px, 1.5vw, 14px);
             box-shadow:
                 inset 0 1px 1px rgba(255, 255, 255, 0.12),
                 inset 0 -3px 8px rgba(0, 0, 0, 0.8);
-        }
-        /* True Horizontal Handheld Silhouette on Desktop, Tablet & Landscape Phones */
-        @media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
-            .switch-console {
-                grid-template-columns: 122px minmax(0, 1fr) 122px;
-                grid-template-areas: "joyleft screen joyright";
-                border-radius: 46px;
-                padding: 7px;
-            }
-            .joycon-left {
-                border-radius: 40px 10px 10px 40px;
-            }
-            .joycon-right {
-                border-radius: 10px 40px 40px 10px;
-            }
-            .switch-bezel {
-                border-radius: 14px;
-            }
-        }
-        @media (min-width: 1024px) {
-            .switch-console {
-                grid-template-columns: 138px minmax(0, 1fr) 138px;
-            }
+            min-width: 0;
         }
         .analog-well {
-            width: 68px;
-            height: 68px;
+            width: clamp(42px, 8.5vw, 68px);
+            height: clamp(42px, 8.5vw, 68px);
             border-radius: 9999px;
             background: radial-gradient(circle at 50% 45%, #090d16 0%, #1e293b 78%, #020617 100%);
             box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -136,8 +153,8 @@
             touch-action: none;
         }
         .analog-cap {
-            width: 44px;
-            height: 44px;
+            width: 65%;
+            height: 65%;
             border-radius: 9999px;
             background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 60%, #0f172a 100%);
             border: 2px solid #334155;
@@ -152,18 +169,63 @@
         .analog-cap::after {
             content: '';
             position: absolute;
-            inset: 7px;
+            inset: 16%;
             border-radius: 9999px;
             border: 1px solid rgba(148, 163, 184, 0.28);
         }
+
+        /* True Switch Diamond Cluster: Maximizes thumb target size with zero overlap at any width */
+        .joy-diamond {
+            --btn-d: clamp(24px, 4.5vw, 34px);
+            --btn-r: clamp(19px, 3.6vw, 27px);
+            position: relative;
+            width: calc(var(--btn-r) * 2 + var(--btn-d));
+            height: calc(var(--btn-r) * 2 + var(--btn-d));
+            flex-shrink: 0;
+        }
+        .joy-diamond .joy-pos-up {
+            position: absolute;
+            top: 0;
+            left: calc(50% - var(--btn-d) / 2);
+        }
+        .joy-diamond .joy-pos-down {
+            position: absolute;
+            bottom: 0;
+            left: calc(50% - var(--btn-d) / 2);
+        }
+        .joy-diamond .joy-pos-left {
+            position: absolute;
+            left: 0;
+            top: calc(50% - var(--btn-d) / 2);
+        }
+        .joy-diamond .joy-pos-right {
+            position: absolute;
+            right: 0;
+            top: calc(50% - var(--btn-d) / 2);
+        }
+        .joy-diamond .joy-pos-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(6px, 1.1vw, 12px);
+            height: clamp(6px, 1.1vw, 12px);
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+        }
         .joy-round-btn {
             font-family: 'Press Start 2P', monospace;
-            width: 34px;
-            height: 34px;
+            width: var(--btn-d, 34px);
+            height: var(--btn-d, 34px);
+            font-size: clamp(4.6px, 0.85vw, 7.5px);
+            letter-spacing: -0.03em;
+            line-height: 1;
+            padding: 0;
             border-radius: 9999px;
             background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
             border: 1.5px solid #475569;
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -175,100 +237,113 @@
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
             filter: brightness(1.25);
         }
+
+        /* Native Fullscreen Mode: Fit 100% of viewport without vertical clipping */
+        #consoleCabinet:fullscreen,
+        #consoleCabinet:-webkit-full-screen {
+            width: 100vw;
+            height: 100dvh;
+            max-width: none;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+        #consoleCabinet:fullscreen .switch-console,
+        #consoleCabinet:-webkit-full-screen .switch-console {
+            max-width: min(100vw - 12px, calc((100dvh - 12px) * 2.15));
+        }
     </style>
 </head>
-<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-1.5 sm:p-4">
+<body class="text-slate-100">
 
-    <!-- HANDHELD SWITCH-STYLE CONSOLE SHELL (ZERO OVERLAY ON GAME SCREEN) -->
-    <div id="consoleCabinet" class="w-full max-w-6xl flex flex-col items-center">
+    <!-- HANDHELD SWITCH-STYLE CONSOLE SHELL (ALWAYS SIDE-MOUNTED JOY-CONS) -->
+    <div id="consoleCabinet" class="w-full max-w-[1200px] mx-auto flex flex-col items-center">
         <div class="switch-console w-full">
 
             <!-- LEFT JOY-CON WING (CRIMSON RED KNIGHT) -->
-            <aside class="joycon-left flex md:flex-col items-center justify-around md:justify-between py-2.5 px-3 md:py-5 md:px-2.5 select-none">
+            <aside class="joycon-left flex flex-col items-center justify-evenly md:justify-between py-2 px-1 sm:py-4 sm:px-2.5 select-none">
                 <!-- Minus (-) Sector Select Button -->
-                <div class="hidden md:flex w-full items-center justify-end pr-1">
-                    <button id="btnStages" title="Sector Select" class="arcade-btn w-8 h-3.5 rounded-sm bg-slate-900 hover:bg-slate-800 border border-slate-600 flex items-center justify-center text-[7px] text-slate-200">
+                <div class="flex w-full items-center justify-end pr-1">
+                    <button id="btnStages" title="Sector Select" class="arcade-btn w-5 h-2.5 sm:w-8 sm:h-3.5 rounded-sm bg-slate-900 hover:bg-slate-800 border border-slate-600 flex items-center justify-center text-[6px] sm:text-[7px] text-slate-200">
                         −
                     </button>
                 </div>
 
                 <!-- Draggable Virtual Analog Thumbstick (Steer & Pitch Smoothly on Mobile/Mouse) -->
-                <div class="flex flex-col items-center gap-1">
+                <div class="flex flex-col items-center gap-0.5 sm:gap-1">
                     <div id="analogWell" class="analog-well" title="Drag thumbstick to steer & pitch">
                         <div id="analogCap" class="analog-cap"></div>
                     </div>
-                    <span class="pixel-font text-[6px] text-rose-100/80 tracking-tight">SLIDE STICK</span>
+                    <span class="pixel-font text-[4.5px] sm:text-[6px] text-rose-100/80 tracking-tight">SLIDE STICK</span>
                 </div>
 
                 <!-- 4-Button Switch Directional Cross -->
-                <div class="grid grid-cols-3 gap-1 place-items-center my-0.5">
-                    <div></div>
-                    <button data-ctrl="up" class="ctrl-btn joy-round-btn text-[8px] text-cyan-200" aria-label="Pitch Up">▲</button>
-                    <div></div>
-                    <button data-ctrl="left" class="ctrl-btn joy-round-btn text-[8px] text-cyan-200" aria-label="Steer Left">◀</button>
-                    <div class="w-3 h-3 rounded-full bg-black/25"></div>
-                    <button data-ctrl="right" class="ctrl-btn joy-round-btn text-[8px] text-cyan-200" aria-label="Steer Right">▶</button>
-                    <div></div>
-                    <button data-ctrl="down" class="ctrl-btn joy-round-btn text-[8px] text-cyan-200" aria-label="Pitch Down">▼</button>
-                    <div></div>
+                <div class="joy-diamond my-0.5">
+                    <button data-ctrl="up" class="ctrl-btn joy-round-btn joy-pos-up text-cyan-200" aria-label="Pitch Up">▲</button>
+                    <button data-ctrl="left" class="ctrl-btn joy-round-btn joy-pos-left text-cyan-200" aria-label="Steer Left">◀</button>
+                    <div class="joy-pos-center"></div>
+                    <button data-ctrl="right" class="ctrl-btn joy-round-btn joy-pos-right text-cyan-200" aria-label="Steer Right">▶</button>
+                    <button data-ctrl="down" class="ctrl-btn joy-round-btn joy-pos-down text-cyan-200" aria-label="Pitch Down">▼</button>
                 </div>
 
                 <!-- Capture / CRT Bezel Button -->
-                <div class="hidden md:flex w-full items-center justify-end pr-1">
-                    <button id="btnCrt" title="Toggle Soft CRT Filter" class="arcade-btn w-6 h-6 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-600 flex items-center justify-center">
-                        <span class="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-400 inline-block" id="crtLed"></span>
+                <div class="flex w-full items-center justify-end pr-1">
+                    <button id="btnCrt" title="Toggle Soft CRT Filter" class="arcade-btn w-4 h-4 sm:w-6 sm:h-6 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-600 flex items-center justify-center">
+                        <span class="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-700 border border-slate-400 inline-block" id="crtLed"></span>
                     </button>
                 </div>
             </aside>
 
             <!-- CENTER CONSOLE SCREEN UNIT & RECESSED TOP SYSTEM STRIP -->
-            <main class="switch-bezel flex flex-col justify-between p-2 sm:p-3.5">
+            <main class="switch-bezel flex flex-col justify-between p-1.5 sm:p-3.5">
                 <!-- Recessed Bezel System Bar (Outside the 16:9 Canvas Frame) -->
-                <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 px-1">
-                    <div class="flex items-center gap-2">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                        <span class="pixel-font text-[8px] sm:text-[9px] text-amber-300 tracking-wider">PRIME RED // SKYMAN</span>
+                <div class="flex flex-wrap items-center justify-between gap-1 pb-1.5 sm:pb-2 px-0.5 sm:px-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                        <span class="pixel-font text-[6.5px] sm:text-[9px] text-amber-300 tracking-wider">PRIME RED // SKYMAN</span>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
-                        <button id="btnStagesTop" class="arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-600">
+                        <button id="btnStagesTop" class="arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-600">
                             SECTORS
                         </button>
-                        <button id="btnSuits" class="arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600">
+                        <button id="btnSuits" class="arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600">
                             CHASSIS
                         </button>
-                        <button id="btnCruise" class="arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/70" title="Toggle Arcade Integrity vs Cruise Mode">
+                        <button id="btnCruise" class="arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/70" title="Toggle Arcade Integrity vs Cruise Mode">
                             ARCADE
                         </button>
-                        <button id="btnAudio" class="arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">
+                        <button id="btnAudio" class="arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600">
                             ♪ ON
                         </button>
-                        <button id="btnBoard" class="arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-amber-600/90 hover:bg-amber-500 text-slate-950 font-bold border border-amber-300">
+                        <button id="btnBoard" class="arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-amber-600/90 hover:bg-amber-500 text-slate-950 font-bold border border-amber-300">
                             SCORES
                         </button>
-                        <button id="btnFullscreen" title="Fullscreen Handheld Mode" class="arcade-btn text-[8px] px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">
+                        <button id="btnFullscreen" title="Fullscreen Handheld Mode" class="arcade-btn text-[6px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">
                             ⛶
                         </button>
                     </div>
                 </div>
 
                 <!-- UNOBSTRUCTED 16-BIT 384x216 WIDESCREEN GLASS VIEWPORT -->
-                <div id="screenFrame" class="relative w-full aspect-video rounded-xl overflow-hidden border-[3px] border-slate-950 shadow-[0_0_35px_rgba(14,165,233,0.14)] bg-black">
+                <div id="screenFrame" class="relative w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden border-2 sm:border-[3px] border-slate-950 shadow-[0_0_35px_rgba(14,165,233,0.14)] bg-black">
                     <canvas id="gameCanvas" width="384" height="216"></canvas>
                     <div id="crtLayer" class="crt-overlay absolute inset-0 hidden"></div>
                 </div>
 
                 <!-- Subtle Bezel Speaker Grilles & Desktop Key Legend -->
-                <div class="flex items-center justify-between pt-2 px-2">
-                    <div class="flex items-center gap-1">
+                <div class="flex items-center justify-between pt-1.5 sm:pt-2 px-1 sm:px-2">
+                    <div class="hidden sm:flex items-center gap-1">
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
                     </div>
-                    <p id="statusFooter" class="term-text text-[11px] sm:text-xs text-slate-400 text-center truncate px-2">
+                    <p id="statusFooter" class="term-text text-[9px] sm:text-xs text-slate-400 text-center truncate px-1 w-full sm:w-auto">
                         STICK / WASD: FLY • A / Z / SPACE: FIRE • B / X / SHIFT: DASH • Y / C: WAVE • X: AUTO-FIRE
                     </p>
-                    <div class="flex items-center gap-1">
+                    <div class="hidden sm:flex items-center gap-1">
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
                         <span class="w-3 h-1 rounded-full bg-slate-800"></span>
@@ -277,40 +352,34 @@
             </main>
 
             <!-- RIGHT JOY-CON WING (EMERALD GREEN DASH) -->
-            <aside class="joycon-right flex md:flex-col items-center justify-around md:justify-between py-2.5 px-3 md:py-5 md:px-2.5 select-none">
+            <aside class="joycon-right flex flex-col items-center justify-evenly md:justify-between py-2 px-1 sm:py-4 sm:px-2.5 select-none">
                 <!-- Plus (+) Start / Pause Button -->
-                <div class="flex md:w-full items-center justify-start pl-1">
-                    <button id="btnStart" title="Start / Pause" class="arcade-btn px-2.5 py-1.5 md:w-7 md:h-7 md:p-0 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-500 flex items-center justify-center text-[9px] text-amber-300">
+                <div class="flex w-full items-center justify-start pl-1">
+                    <button id="btnStart" title="Start / Pause" class="arcade-btn w-5 h-5 sm:w-7 sm:h-7 p-0 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-500 flex items-center justify-center text-[8px] sm:text-[9px] text-amber-300">
                         +
                     </button>
                 </div>
 
                 <!-- Diamond X / Y / A / B Action Cluster -->
-                <div class="grid grid-cols-3 gap-1.5 place-items-center my-0.5">
-                    <div></div>
-                    <button id="btnAutoFire" title="Toggle Mobile Auto-Fire (X)" class="joy-round-btn text-[7px] text-amber-200 border-amber-400/60">
+                <div class="joy-diamond my-0.5">
+                    <button id="btnAutoFire" title="Toggle Mobile Auto-Fire (X)" class="joy-round-btn joy-pos-up text-amber-200 border-amber-400/60">
                         AUTO
                     </button>
-                    <div></div>
-
-                    <button id="btnWave" title="Sync Shockwave (Y)" class="joy-round-btn text-[7px] text-cyan-200 border-cyan-400/70">
+                    <button id="btnWave" title="Sync Shockwave (Y)" class="joy-round-btn joy-pos-left text-cyan-200 border-cyan-400/70">
                         WAVE
                     </button>
-                    <div class="w-3 h-3 rounded-full bg-black/25"></div>
-                    <button data-ctrl="fire" title="Fire Blasters (A)" class="ctrl-btn joy-round-btn text-[7px] text-rose-200 border-rose-400/80 !bg-rose-900/90">
+                    <div class="joy-pos-center"></div>
+                    <button data-ctrl="fire" title="Fire Blasters (A)" class="ctrl-btn joy-round-btn joy-pos-right text-rose-200 border-rose-400/80 !bg-rose-900/90">
                         FIRE
                     </button>
-
-                    <div></div>
-                    <button id="btnDash" title="Green Dash Turbo (B)" class="joy-round-btn text-[7px] text-emerald-200 border-emerald-300/80">
+                    <button id="btnDash" title="Green Dash Turbo (B)" class="joy-round-btn joy-pos-down text-emerald-200 border-emerald-300/80">
                         DASH
                     </button>
-                    <div></div>
                 </div>
 
                 <!-- Secondary Decorative Stick / Prologue Home Ring Button -->
-                <div class="hidden md:flex flex-col items-center gap-2.5">
-                    <button id="btnIntro" title="Replay Archive Prologue" class="arcade-btn w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-800 border-2 border-cyan-400/60 shadow-[0_0_10px_rgba(34,211,238,0.25)] flex items-center justify-center text-[7px] text-cyan-200">
+                <div class="flex flex-col items-center">
+                    <button id="btnIntro" title="Replay Archive Prologue" class="arcade-btn w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border-2 border-cyan-400/60 shadow-[0_0_10px_rgba(34,211,238,0.25)] flex items-center justify-center text-[5px] sm:text-[7px] text-cyan-200">
                         LOG
                     </button>
                 </div>
@@ -3999,8 +4068,8 @@
             const btn = document.getElementById('btnCruise');
             btn.textContent = GAME.cruiseMode ? 'CRUISE ★' : 'ARCADE';
             btn.className = GAME.cruiseMode
-                ? 'arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-emerald-900 hover:bg-emerald-800 text-emerald-200 border border-emerald-400'
-                : 'arcade-btn text-[7px] sm:text-[8px] px-2 py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/70';
+                ? 'arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-emerald-900 hover:bg-emerald-800 text-emerald-200 border border-emerald-400'
+                : 'arcade-btn text-[5.5px] sm:text-[8px] px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/70';
         });
 
         document.getElementById('btnAudio').addEventListener('click', () => AudioSPC.toggle());
@@ -4010,8 +4079,8 @@
             const led = document.getElementById('crtLed');
             if (led) {
                 led.className = hidden
-                    ? 'w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-400 inline-block'
-                    : 'w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee] inline-block';
+                    ? 'w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-700 border border-slate-400 inline-block'
+                    : 'w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee] inline-block';
             }
         });
 
@@ -4024,14 +4093,37 @@
             btnAutoFire.classList.toggle('!text-slate-950', autoFireEnabled);
         });
 
-        // Fullscreen Handheld Toggle for Carrd & Mobile Browsers
-        document.getElementById('btnFullscreen').addEventListener('click', () => {
+        // Fullscreen Handheld Toggle for Carrd, Android (S24 Ultra) & iOS Safari (iPhone 12)
+        document.getElementById('btnFullscreen').addEventListener('click', async () => {
             const cab = document.getElementById('consoleCabinet');
-            if (!document.fullscreenElement) {
-                if (cab.requestFullscreen) cab.requestFullscreen().catch(() => {});
-                else if (cab.webkitRequestFullscreen) cab.webkitRequestFullscreen();
-            } else if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (fsEl) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                return;
+            }
+            let enteredNative = false;
+            try {
+                if (cab.requestFullscreen) {
+                    await cab.requestFullscreen();
+                    enteredNative = true;
+                } else if (cab.webkitRequestFullscreen) {
+                    cab.webkitRequestFullscreen();
+                    enteredNative = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                }
+            } catch (e) {
+                enteredNative = false;
+            }
+            if (enteredNative) {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } else if (window.self !== window.top) {
+                // Fallback for iPhone iOS Safari inside Carrd iframe
+                window.parent.postMessage({ type: 'SKYMAN_FULLSCREEN_TOGGLE' }, '*');
+                setTimeout(postHeightToParent, 80);
+            } else {
+                document.documentElement.classList.toggle('pseudo-fs');
             }
         });
 
@@ -4151,7 +4243,42 @@
             }
 
             requestAnimationFrame(gameLoop);
+
+            // Carrd Iframe Auto-Height & Modal Expansion Sync
+            postHeightToParent();
         };
+
+        if (window.self !== window.top) {
+            document.documentElement.classList.add('in-iframe');
+        }
+
+        function postHeightToParent() {
+            if (window.self === window.top) return;
+            const cab = document.getElementById('consoleCabinet');
+            if (!cab) return;
+            const modalOpen = !stageModal.classList.contains('hidden') ||
+                              !suitModal.classList.contains('hidden') ||
+                              !boardModal.classList.contains('hidden');
+            document.documentElement.classList.toggle('modal-open', modalOpen);
+            const rawH = Math.ceil(cab.getBoundingClientRect().height);
+            const targetH = modalOpen ? Math.max(rawH + 12, 540) : (rawH + 8);
+            window.parent.postMessage({ type: 'SKYMAN_RESIZE', height: targetH }, '*');
+        }
+
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(() => postHeightToParent()).observe(document.getElementById('consoleCabinet'));
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(postHeightToParent).catch(() => {});
+        }
+        window.addEventListener('resize', postHeightToParent);
+        window.addEventListener('orientationchange', () => setTimeout(postHeightToParent, 160));
+        [stageModal, suitModal, boardModal].forEach((m) => {
+            if (m && 'MutationObserver' in window) {
+                new MutationObserver(postHeightToParent).observe(m, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+        setTimeout(postHeightToParent, 80);
     </script>
 </body>
 </html>
